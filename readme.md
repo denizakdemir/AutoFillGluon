@@ -63,7 +63,6 @@ df = pd.DataFrame({
 imputer = Imputer(
     num_iter=3,           # Number of iterations for imputation refinement
     time_limit=30,        # Time limit per column model (seconds)
-    verbose=True,         # Show progress information
     use_missingness_features=True,  # Add missingness indicators as features
     simple_impute_columns=['category']  # Use simple imputation for categorical columns
 )
@@ -81,8 +80,9 @@ new_df = pd.DataFrame({
 new_df_imputed = imputer.transform(new_df)
 
 # Save and load the imputer
-imputer.save('my_imputer')
-loaded_imputer = Imputer.load('my_imputer')
+imputer.save_models('my_imputer')
+loaded_imputer = Imputer()
+loaded_imputer.load_models('my_imputer')
 ```
 
 ### Multiple Imputation
@@ -101,19 +101,19 @@ imputed_datasets = multiple_imputation(
     time_limit=30
 )
 
-# Calculate statistics across imputations
-mean_values = pd.concat(imputed_datasets).groupby(level=0).mean()
-std_values = pd.concat(imputed_datasets).groupby(level=0).std()
+# Calculate statistics across imputations (numeric columns only)
+mean_values = pd.concat(imputed_datasets).groupby(level=0).mean(numeric_only=True)
+std_values = pd.concat(imputed_datasets).groupby(level=0).std(numeric_only=True)
 ```
 
 ### Evaluating Imputation Quality
 
 ```python
 # Evaluate imputation quality
-results = imputer.evaluate(
+results = imputer.evaluate_imputation(
     data=complete_df,  # Original complete dataset
-    percentage=0.2,    # Percentage of values to set as missing
-    n_samples=5        # Number of evaluation samples
+    percentage=0.2,    # Fraction of values to set as missing (0-1)
+    ntimes=5            # Number of evaluation repetitions
 )
 
 # Print results
@@ -129,17 +129,17 @@ for sample, metrics in results.items():
 
 ```python
 # Get feature importance for each imputed column
-importance_dict = imputer.feature_importance()
+importance_dict = imputer.feature_importance(df_imputed)
 
-# For a specific column
+# For a specific column (a DataFrame with an 'importance' column)
 importance_df = importance_dict['numeric1']
-print(importance_df.sort_values(ascending=False).head(10))
+print(importance_df.sort_values(by='importance', ascending=False).head(10))
 
 # Visualize
 import matplotlib.pyplot as plt
 
 plt.figure(figsize=(10, 6))
-importance_df.sort_values().tail(10).plot(kind='barh')
+importance_df['importance'].sort_values().tail(10).plot(kind='barh')
 plt.title('Feature importance for imputing numeric1')
 plt.tight_layout()
 plt.show()

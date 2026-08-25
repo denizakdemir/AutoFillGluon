@@ -39,13 +39,13 @@ imputed_datasets = multiple_imputation(
     n_imputations=5,
     fitonce=True,  # Fit one model and generate multiple imputations
     num_iter=3,
-    time_limit=30,
-    verbose=True
+    time_limit=30
 )
 
-# Calculate statistics across imputations
-mean_values = pd.concat(imputed_datasets).groupby(level=0).mean()
-std_values = pd.concat(imputed_datasets).groupby(level=0).std()
+# Calculate statistics across imputations (numeric columns only; categorical
+# columns like 'category' don't support mean/std aggregation)
+mean_values = pd.concat(imputed_datasets).groupby(level=0).mean(numeric_only=True)
+std_values = pd.concat(imputed_datasets).groupby(level=0).std(numeric_only=True)
 
 print("\nMean values across imputations:")
 print(mean_values.head())

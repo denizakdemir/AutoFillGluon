@@ -39,7 +39,7 @@ train_imputed = imputer.fit(train_missing)
 Performing multiple imputations can provide a more robust handling of uncertainty in the imputation process.
 
 ```python
-from autogluonImputer import multiple_imputation
+from autofillgluon import multiple_imputation
 
 imputed_datasets = multiple_imputation(train_missing, n_imputations=5)
 ```

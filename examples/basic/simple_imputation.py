@@ -37,7 +37,6 @@ print(df.isnull().sum())
 imputer = Imputer(
     num_iter=3,
     time_limit=30,
-    verbose=True,
     use_missingness_features=True
 )
 

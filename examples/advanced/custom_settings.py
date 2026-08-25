@@ -67,7 +67,6 @@ column_settings = {
 imputer = Imputer(
     num_iter=3,
     time_limit=30,
-    verbose=True,
     use_missingness_features=True,
     simple_impute_columns=['simple_feature', 'simple_category'],  # Use simple imputation for these
     column_settings=column_settings

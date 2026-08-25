@@ -6,7 +6,7 @@ install:
 
 # Run tests
 test:
-	python -m unittest discover tests
+	python -m pytest tests/
 
 # Clean build artifacts
 clean:
@@ -24,11 +24,14 @@ dist: clean
 	python -m build
 
 # Run a specific example
-example-boston:
-	python examples/BostonData.py
-
-example-survival:
-	python examples/survival_analysis_example.py
-
 example-basic:
 	python examples/basic/simple_imputation.py
+
+example-custom-settings:
+	python examples/advanced/custom_settings.py
+
+example-multiple-imputation:
+	python examples/advanced/multiple_imputation.py
+
+example-evaluation:
+	python examples/evaluation/imputation_evaluation.py

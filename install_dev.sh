@@ -8,10 +8,10 @@
 # Upgrade pip
 pip install --upgrade pip
 
-# Install package in development mode
-pip install -e .
+# Install package in development mode, including dev/test dependencies
+pip install -e ".[dev]"
 
 # Run tests to verify installation
-python -m unittest discover tests
+python -m pytest tests/
 
 echo "Installation complete! If all tests passed, the package is ready to use."

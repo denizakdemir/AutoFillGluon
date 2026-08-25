@@ -24,11 +24,13 @@ wheels/
 MANIFEST
 
 # AutoGluon and AutoFillGluon models/artifacts
+# NOTE: these patterns must not match autofillgluon/imputer/, the source package.
 AutogluonModels/
-*imputer*/
+ag_imputer_*/
 *imputer_models*/
 *_imputer/
 autogluon_imputer_models/
+!autofillgluon/imputer/
 house_price_predictor/
 housing_imputer/
 example_imputer/

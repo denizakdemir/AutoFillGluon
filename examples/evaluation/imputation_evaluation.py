@@ -54,7 +54,6 @@ print(df_missing.isnull().sum())
 imputer = Imputer(
     num_iter=3,
     time_limit=30,
-    verbose=True,
     use_missingness_features=True
 )
 
@@ -62,10 +61,10 @@ imputer = Imputer(
 df_imputed = imputer.fit(df_missing)
 
 # Evaluate imputation quality
-evaluation_results = imputer.evaluate(
+evaluation_results = imputer.evaluate_imputation(
     data=df_complete,
     percentage=0.2,
-    n_samples=5
+    ntimes=5
 )
 
 # Print evaluation results
@@ -130,9 +129,9 @@ plt.xticks(rotation=45)
 
 # Plot 4: Feature importance
 plt.subplot(2, 2, 4)
-importance_dict = imputer.feature_importance()
+importance_dict = imputer.feature_importance(df_imputed)
 for col in ['normal_feature', 'correlated_feature', 'skewed_feature', 'uniform_feature']:
-    importance = importance_dict[col].sort_values(ascending=False).head(5)
+    importance = importance_dict[col].sort_values(by='importance', ascending=False).head(5)['importance']
     plt.plot(range(len(importance)), importance.values, label=col, marker='o')
 plt.title('Top 5 Feature Importance')
 plt.xlabel('Rank')

@@ -123,7 +123,7 @@ def test_column_types_preserved(imputer_instance, sample_df_missing):
     assert np.issubdtype(df_imputed['num2'].dtype, np.number)
     
     # Check that categorical columns are still categorical
-    assert pd.api.types.is_categorical_dtype(df_imputed['cat1'].dtype)
+    assert isinstance(df_imputed['cat1'].dtype, pd.CategoricalDtype)
 # --- Tests for Save/Load Functionality ---
 
 # @pytest.mark.xfail(reason="Segmentation fault during AutoGluon fit")
@@ -173,10 +173,10 @@ def test_save_load_models(imputer_instance, sample_df_missing, tmp_path):
     # Check if the state is restored
     assert set(new_imputer.models.keys()) == original_models_keys
 
-    # Compare initial_imputes dictionaries
+    # Compare initial_imputes dictionaries (values are scalars: column mean or mode)
     assert set(new_imputer.initial_imputes.keys()) == set(original_initial_imputes.keys())
     for col in new_imputer.initial_imputes:
-        pd.testing.assert_series_equal(new_imputer.initial_imputes[col], original_initial_imputes[col])
+        assert new_imputer.initial_imputes[col] == original_initial_imputes[col]
 
     # Compare colsummary dictionaries
     assert new_imputer.colsummary == original_colsummary
@@ -193,9 +193,36 @@ def test_save_load_models(imputer_instance, sample_df_missing, tmp_path):
     if os.path.exists('AutogluonModels'):
         shutil.rmtree('AutogluonModels')
 
+
+def test_save_load_models_preserves_missingness_config(sample_df_missing, tmp_path):
+    """Loaded models must be usable with data that has no _missing columns.
+
+    Regression test: save_models/load_models previously did not persist
+    use_missingness_features, so a reloaded Imputer defaulted to False and
+    transform() failed to reconstruct the *_missing indicator columns that
+    the underlying AutoGluon models were actually trained on.
+    """
+    imputer = Imputer(num_iter=1, time_limit=30, presets=['optimize_for_deployment'],
+                       use_missingness_features=True)
+    imputer.fit(sample_df_missing.copy())
+
+    save_dir = tmp_path / "test_imputer_save_missingness"
+    imputer.save_models(str(save_dir))
+
+    new_imputer = Imputer()
+    new_imputer.load_models(str(save_dir))
+
+    assert new_imputer.use_missingness_features is True
+
+    transformed_df = new_imputer.transform(sample_df_missing.copy())
+    assert not transformed_df.isnull().any().any()
+    assert not any(col.endswith('_missing') for col in transformed_df.columns)
+
+    if os.path.exists('AutogluonModels'):
+        shutil.rmtree('AutogluonModels')
+
 # --- Tests for Imputer Options ---
 
-@pytest.mark.xfail(reason="Segmentation fault during AutoGluon fit")
 def test_imputer_fit_with_missingness_features(sample_df_missing):
     """Test fitting with use_missingness_features=True."""
     imputer = Imputer(num_iter=1, time_limit=10, use_missingness_features=True)
@@ -224,7 +251,6 @@ def test_imputer_fit_with_missingness_features(sample_df_missing):
     # Check that initial imputes and colsummary do not include _missing cols
     assert not any(col.endswith('_missing') for col in imputer.initial_imputes)
     assert not any(col.endswith('_missing') for col in imputer.colsummary)
-@pytest.mark.xfail(reason="Segmentation fault during AutoGluon fit")
 def test_imputer_transform_with_missingness_features(sample_df, sample_df_missing):
     """Test transform with use_missingness_features=True."""
     imputer = Imputer(num_iter=1, time_limit=10, use_missingness_features=True)
@@ -245,7 +271,6 @@ def test_imputer_transform_with_missingness_features(sample_df, sample_df_missin
     # Clean up temporary AutogluonModels directory
     if os.path.exists('AutogluonModels'):
         shutil.rmtree('AutogluonModels')
-@pytest.mark.xfail(reason="Segmentation fault during AutoGluon fit")
 def test_imputer_with_simple_impute_columns(sample_df_missing):
     """Test fitting and transforming with simple_impute_columns."""
     simple_cols = ['num1'] # Choose a column with missing values

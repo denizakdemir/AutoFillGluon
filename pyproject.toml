@@ -9,7 +9,7 @@ authors = [
     {name = "Deniz Akdemir", email = "your.email@example.com"},
 ]
 description = "Machine learning-based missing data imputation using AutoGluon"
-readme = "README.md"
+readme = "readme.md"
 requires-python = ">=3.7"
 classifiers = [
     "Programming Language :: Python :: 3",
